@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indovina il Numero - Neon Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: #101010;
+            --primary-neon: #00ff9d;
+            --secondary-neon: #bc13fe;
+            --text-color: #ffffff;
+            --text-muted: #888888;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0, 255, 157, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Glow effects */
+        .glow-circle {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .glow-1 {
+            background: var(--primary-neon);
+            top: -100px;
+            left: -100px;
+        }
+
+        .glow-2 {
+            background: var(--secondary-neon);
+            bottom: -100px;
+            right: -100px;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px var(--primary-neon);
+            color: var(--primary-neon);
+        }
+
+        p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--secondary-neon);
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.3);
+        }
+
+        button {
+            background: transparent;
+            color: var(--primary-neon);
+            border: 1px solid var(--primary-neon);
+            padding: 1.5rem 3rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 0 15px rgba(0, 255, 157, 0.2);
+        }
+
+        button:hover {
+            background: var(--primary-neon);
+            color: var(--bg-color);
+            box-shadow: 0 0 20px rgba(0, 255, 157, 0.5);
+        }
+
+        .message {
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            min-height: 1.5em;
+            font-weight: 500;
+        }
+
+        .success {
+            color: var(--primary-neon);
+            text-shadow: 0 0 8px var(--primary-neon);
+        }
+
+        .error {
+            color: #ff4d4d;
+            text-shadow: 0 0 8px #ff4d4d;
+        }
+
+        .hint {
+            color: var(--secondary-neon);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #restartBtn {
+            margin-top: 1rem;
+            border-color: var(--secondary-neon);
+            color: var(--secondary-neon);
+        }
+
+        #restartBtn:hover {
+            background: var(--secondary-neon);
+            color: white;
+            box-shadow: 0 0 20px rgba(188, 19, 254, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="glow-circle glow-1"></div>
+    <div class="glow-circle glow-2"></div>
+
+    <div class="container">
+        <h1>Indovina</h1>
+        <p>Scegli un numero tra 1 e 100</p>
+
+        <div class="input-group">
+            <input type="number" id="guessInput" placeholder="Inserisci numero..." min="1" max="100">
+        </div>
+
+        <button id="submitBtn">Controlla</button>
+        <button id="restartBtn" class="hidden">Gioca Ancora</button>
+
+        <div id="message" class="message"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        let targetNumber = Math.floor(Math.random() * 100) + 1;
+        let attempts = 0;
+        const input = document.getElementById('guessInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const messageDiv = document.getElementById('message');
+
+        function checkGuess() {
+            const userGuess = parseInt(input.value);
+            if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
+                showMessage('Per favore inserisci un numero valido tra 1 e 100', 'error');
+                return;
+            }
+
+            attempts++;
+
+            if (userGuess === targetNumber) {
+                showMessage(`🎉 Corretto! Hai indovinato in ${attempts} tentativi!`, 'success');
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#00ff9d', '#bc13fe', '#ffffff']
+                });
+                endGame();
+            } else if (userGuess < targetNumber) {
+                showMessage('Troppo basso! Riprova.', 'hint');
+            } else {
+                showMessage('Troppo alto! Riprova.', 'hint');
+            }
+
+            input.value = '';
+            input.focus();
+        }
+
+        function showMessage(msg, type) {
+            messageDiv.textContent = msg;
+            messageDiv.className = 'message ' + type;
+        }
+
+        function endGame() {
+            input.disabled = true;
+            submitBtn.classList.add('hidden');
+            restartBtn.classList.remove('hidden');
+        }
+
+        function restartGame() {
+            targetNumber = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            input.disabled = false;
+            input.value = '';
+            submitBtn.classList.remove('hidden');
+            restartBtn.classList.add('hidden');
+            messageDiv.textContent = '';
+            input.focus();
+        }
+
+        submitBtn.addEventListener('click', checkGuess);
+        restartBtn.addEventListener('click', restartGame);
+
+        input.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkGuess();
+            }
+        });
+    </script>
+</body>
+
+</html>
